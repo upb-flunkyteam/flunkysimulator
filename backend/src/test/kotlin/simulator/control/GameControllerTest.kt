@@ -5,7 +5,6 @@ import de.flunkyteam.endpoints.projects.simulator.EnumRoundPhase
 import de.flunkyteam.endpoints.projects.simulator.EnumTeams
 import io.mockk.justRun
 import io.mockk.mockk
-import kotlinx.coroutines.delay
 import org.junit.jupiter.api.Test
 
 import org.junit.jupiter.api.Assertions.*
@@ -85,7 +84,7 @@ internal class GameControllerTest {
     }
 
     @Test
-    suspend fun `move player to spectator`() {
+    fun `move player to spectator`() {
 
         val hans = Player("hans", team = Team.B)
         val gameState = GameState(abgegeben = listOf(hans.name))
@@ -97,7 +96,6 @@ internal class GameControllerTest {
             playerController.setPlayerTeam("hans", EnumTeams.SPECTATOR_TEAMS)
         )
         assertEquals(Team.Spectator,playerController.getPlayer("hans")?.team)
-        delay(1000) //wait for update coroutine to finish
         assertFalse(gameController.gameState.getAbgegeben(hans.name))
     }
 }

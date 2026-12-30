@@ -9,7 +9,7 @@
 
 Aus Protobuf-Definitionen die commonJS-Bindings generieren
 
-Dazu folgendes in Root ausführen: (wenn nicht vorhanden protoc und protoc-gen-grpc-web pligin installieren)
+Dazu folgendes in Root ausführen: (wenn nicht vorhanden protoc sowie die Plugins protoc-gen-js und protoc-gen-grpc-web installieren, siehe `docker/frontend/Dockerfile`)
 
 `protoc -I=./protocol  --js_out=import_style=commonjs:./frontend/nodejs/public/js/generated/ --grpc-web_out=mode=grpcwebtext,import_style=commonjs:./frontend/nodejs/public/js/generated/ ./protocol/*.proto`
 
