@@ -16,26 +16,28 @@ Server bauen und starten im *./backend* Verzeichnis
 
 `./gradlew run`
 
-Befehlt um den [grpcWebProxy](https://github.com/improbable-eng/grpc-web/tree/master/go/grpcwebproxy) zu starten
+Den [grpcWebProxy](https://github.com/improbable-eng/grpc-web/tree/master/go/grpcwebproxy) starten
 
-`./startProxy.sh`
+`./grpcwebproxy-v0.15.0-linux-x86_64 --allow_all_origins --server_http_max_write_timeout=1h --run_tls_server=false --backend_addr=localhost:11049`
+
+(unter Windows: `startProxy.bat`)
 
 # Docker
 
 ## Docker-compose
 
-In der `docker-compose.yaml` muss die video list url überschrieben werden
+Die URL der Videoliste wird als Umgebungsvariable übergeben:
 
-```
-<videolist url> -> https://url to videolist file
+```bash
+export VIDEO_LIST_URL=https://url-to-videolist-file
 ```
 
 ```bash
 # build all containers
-docker-compose build
+docker compose build
 
 # run all containers
-docker-compose up -d
+docker compose up -d
 ```
 
 ## Manuel pro Container
