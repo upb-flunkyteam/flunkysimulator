@@ -1,12 +1,11 @@
-FROM node:lts-alpine3.11
+FROM node:lts-alpine3.25
 
 COPY frontend/nodejs /frontend
 COPY protocol /proto
 
-RUN apk update && apk add python3 protoc protobuf-dev curl
-RUN curl -OL https://github.com/grpc/grpc-web/releases/download/1.0.3/protoc-gen-grpc-web-1.0.3-linux-x86_64 &&\
-    chmod +x protoc-gen-grpc-web-1.0.3-linux-x86_64 && \
-    mv protoc-gen-grpc-web-1.0.3-linux-x86_64 /usr/local/bin/protoc-gen-grpc-web
+RUN apk add --no-cache protoc curl
+RUN curl -fsSLo /usr/local/bin/protoc-gen-grpc-web https://github.com/grpc/grpc-web/releases/download/2.1.1/protoc-gen-grpc-web-2.1.1-linux-x86_64 && \
+    chmod +x /usr/local/bin/protoc-gen-grpc-web
 RUN mkdir /frontend/public/js/generated
 RUN protoc -I=/proto \
   --js_out=import_style=commonjs:/frontend/public/js/generated\
@@ -14,7 +13,7 @@ RUN protoc -I=/proto \
   /proto/*.proto
 
 WORKDIR /frontend
-RUN npm install && npm run-script build:dev
-ENV BACKEND_URL none
-ENTRYPOINT npm run-script start
+RUN npm ci && npm run build:dev
+ENV BACKEND_URL=none
+ENTRYPOINT ["npm", "run", "start"]
 EXPOSE 5000
