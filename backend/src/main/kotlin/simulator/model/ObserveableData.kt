@@ -1,7 +1,6 @@
 package simulator.model
 
-import kotlinx.event.event
-import simulator.DeactiveableHandler
+import simulator.Event
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import kotlin.properties.Delegates
@@ -13,7 +12,7 @@ import kotlin.reflect.KProperty
 open class ObserveableData<T>(initalValue: T) {
     private val handlerLock = ReentrantLock()
 
-    private val onEvent = event<ChangeEvent<T>>()
+    private val onEvent = Event<ChangeEvent<T>>()
 
     var value: T by Delegates.observable(initalValue)
     { property, oldValue, newValue ->
