@@ -15,15 +15,15 @@ In a Claude Code cloud session, start the Docker daemon (`dockerd`) first and al
 
 ## Tests
 
-- `tests/probe.py`: login, ownership and spoofing checks over gRPC
+- `tests/probe.py`: login, ownership, spoofing, CORS and resource-limit checks
+- `tests/game.js`: two players set up and play a round through the real UI (exits 2 if that breaks)
 - `tests/xss.js`: stored XSS through the player name, using two browser sessions
 
 Each check prints `SECURE` or `VULNERABLE`. Exit code: 0 = all secure, 1 = something is
 vulnerable, 2 or more = a test could not run.
 
-## Differences from the production images
+## Images
 
-- The backend uses `eclipse-temurin:11`, because the `openjdk:11` images are gone, and runs as `nobody`.
-- The frontend skips npm install scripts and runs as `node`.
-- With `EVENTS_SHIM=1` (default in cloud sessions, where JitPack is blocked), `kotlin-events`
-  is replaced by `EventShim.kt`. Set `EVENTS_SHIM=0` to build with the real library.
+The lab builds the production Dockerfiles from `docker/`. In a cloud session,
+`docker-compose.cloud.yml` swaps in base images that trust the session's proxy
+(`cloud.Dockerfile`); the Dockerfiles themselves are the same.

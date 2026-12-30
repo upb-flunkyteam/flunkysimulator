@@ -5,6 +5,7 @@ Exit code: 0 = all checks secure, 1 = at least one vulnerable, 2 = probe could n
 import sys
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pb"))
@@ -89,6 +90,36 @@ def main():
     denied(lambda: players_api.KickPlayer(
         p.KickPlayerReq(playerName="nobody", targetName=alice), metadata=md_b, timeout=T))
     report("Kick under a name the caller does not own is refused", alice in player_names(md_b))
+
+    stream_a.cancel()
+    stream_a, md_a = login(alice)
+    for name, team in ((alice, 2), (bob, 3)):  # TEAM_A_TEAMS, TEAM_B_TEAMS
+        players_api.SwitchTeam(p.SwitchTeamReq(playerName=bob, targetName=name, targetTeam=team),
+                               metadata=md_b, timeout=T)
+    flunky.ResetGame(f.ResetGameReq(playerName=bob), timeout=T)
+    denied(lambda: flunky.SetRestingPeriod(f.RestingPeriodReq(milliseconds=-100000), timeout=T))
+    flunky.SelectThrowingPlayer(f.SelectThrowingPlayerReq(playerName=bob, targetName=alice), timeout=T)
+    refused = denied(lambda: flunky.Throw(f.ThrowReq(playerName=alice, strength=1), timeout=T))
+    report("Throwing for another player is refused", refused)
+    if not refused:
+        time.sleep(11)  # longest possible drinking time after a hit
+        state = next(iter(flunky.StreamState(f.StreamStateReq(), timeout=T))).state
+        report("A negative resting period does not freeze the game", state.roundPhase != 4)  # RESTING_PHASE
+
+    preflight = urllib.request.Request(
+        "http://127.0.0.1:8080/endpoints.flunky.simulator.FlunkyService/HardReset", method="OPTIONS",
+        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST",
+                 "Access-Control-Request-Headers": "content-type,x-grpc-web"})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    allowed = opener.open(preflight, timeout=T).headers.get("Access-Control-Allow-Origin")
+    report("Foreign websites cannot call the API (CORS)", allowed not in ("*", "https://evil.example"))
+
+    before = len(seen)
+    denied(lambda: [messages.SendMessage(m.SendMessageReq(
+        message=m.Message(sender="x", content=".stoppuhr 2")), timeout=T) for _ in range(100)])
+    time.sleep(1)
+    started = sum("gestartet" in text for _, text in seen[before:])
+    report("Chat stopwatches (one server thread each) are limited", started < 100)
     stream_a.cancel()
     stream_b.cancel()
     return 1 if vulnerable else 0

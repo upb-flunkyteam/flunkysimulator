@@ -4,13 +4,24 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 up() {
-    # Claude Code cloud sessions: pass the proxy's CA to the image builds.
-    if [ -f /root/.ccr/ca-bundle.crt ]; then
+    local files=(-f docker-compose.yml)
+    if [ -f /root/.ccr/ca-bundle.crt ]; then   # Claude Code cloud session
         cp /root/.ccr/ca-bundle.crt ca/ca.crt
         cp /etc/ssl/certs/java/cacerts ca/cacerts
-        export EVENTS_SHIM="${EVENTS_SHIM:-1}"   # jitpack.io is not on the default allowlist
+        local proxy="${HTTPS_PROXY#*://}"; proxy="${proxy%/}"
+        docker build -q -f cloud.Dockerfile --target node -t flunky-seclab-node ca
+        docker build -q -f cloud.Dockerfile --target jdk -t flunky-seclab-jdk \
+            --build-arg PROXY_HOST="${proxy%:*}" --build-arg PROXY_PORT="${proxy##*:}" ca
+        files+=(-f docker-compose.cloud.yml)
     fi
-    docker compose up -d --build
+    # Maven Central rate-limits cold builds from shared IPs; the Gradle cache makes retries incremental.
+    local i
+    for i in 1 2 3; do
+        docker compose "${files[@]}" build && break
+        [ "$i" -lt 3 ] || return 1
+        sleep 15
+    done
+    docker compose "${files[@]}" up -d
 }
 
 run_tests() {
@@ -19,9 +30,12 @@ run_tests() {
     mkdir -p pb
     .venv/bin/python -m grpc_tools.protoc -I../protocol --python_out=pb --grpc_python_out=pb ../protocol/*.proto
     local rc=0 r
+    docker compose restart -t 2 backend   # state is in memory: start every run clean
+    for _ in $(seq 30); do docker compose logs --since 30s backend 2>&1 | grep -q 'Server started' && break; sleep 1; done
     # Exit codes: 0 secure, 1 vulnerable, 2 or more could not run. Report the worst.
-    .venv/bin/python tests/probe.py || { r=$?; rc=$r; }
+    node tests/game.js || { r=$?; [ "$r" -gt "$rc" ] && rc=$r; }
     node tests/xss.js || { r=$?; [ "$r" -gt "$rc" ] && rc=$r; }
+    .venv/bin/python tests/probe.py || { r=$?; [ "$r" -gt "$rc" ] && rc=$r; }
     return "$rc"
 }
 

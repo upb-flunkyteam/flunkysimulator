@@ -1,0 +1,13 @@
+# Claude Code cloud sessions: build the same Dockerfiles on base images that know the session's proxy.
+services:
+  backend:
+    build:
+      network: host
+      additional_contexts:
+        eclipse-temurin:25-jdk-noble: docker-image://flunky-seclab-jdk
+  frontend:
+    build:
+      network: host
+      args: [HTTPS_PROXY]
+      additional_contexts:
+        node:lts-alpine3.25: docker-image://flunky-seclab-node

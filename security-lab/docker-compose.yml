@@ -1,29 +1,15 @@
-# Local security test target. Ports are published on loopback only.
+# Local security test target: the production images, published on loopback only.
 name: flunky-seclab
 services:
   backend:
-    build:
-      context: ..
-      dockerfile: security-lab/backend.Dockerfile
-      network: host
-      args:
-        HTTPS_PROXY: ${HTTPS_PROXY:-}
-        EVENTS_SHIM: ${EVENTS_SHIM:-0}
+    build: {context: .., dockerfile: docker/backend/Dockerfile}
     ports: ["127.0.0.1:11049:11049"]
   backendproxy:
-    build:
-      context: ..
-      dockerfile: docker/backendproxy/Dockerfile
+    build: {context: .., dockerfile: docker/backendproxy/Dockerfile}
     command: ["--backend_addr=backend:11049"]
     ports: ["127.0.0.1:8080:8080"]
     depends_on: [backend]
   frontend:
-    build:
-      context: ..
-      dockerfile: security-lab/frontend.Dockerfile
-      network: host
-      args:
-        HTTPS_PROXY: ${HTTPS_PROXY:-}
-    environment:
-      BACKEND_URL: http://localhost:8080
+    build: {context: .., dockerfile: docker/frontend/Dockerfile}
+    environment: {BACKEND_URL: "http://localhost:8080"}
     ports: ["127.0.0.1:5000:5000"]
