@@ -19,4 +19,9 @@ app.get('/env', (req, res) => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// browser libraries, served straight from their npm packages
+app.use('/lib/jquery', express.static(path.join(__dirname, 'node_modules/jquery/dist')));
+app.use('/lib/bootstrap', express.static(path.join(__dirname, 'node_modules/bootstrap/dist')));
+app.use('/lib/bootstrap-toggle', express.static(path.join(__dirname, 'node_modules/bootstrap-toggle')));
+
 app.listen(PORT, () => console.log(`Listening on ${PORT}`));

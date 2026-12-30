@@ -2,10 +2,7 @@ package simulator.control
 
 import de.flunkyteam.endpoints.projects.simulator.EnumConnectionStatus
 import de.flunkyteam.endpoints.projects.simulator.EnumLoginStatus
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.springframework.web.util.HtmlUtils
+import simulator.escapeHtml
 import simulator.getRandomString
 import simulator.model.Client
 import simulator.model.ConnectionStatus
@@ -15,6 +12,7 @@ import simulator.model.game.update
 import java.util.concurrent.locks.ReentrantLock
 import java.util.logging.Logger
 import java.util.logging.Level
+import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
 /*
@@ -47,13 +45,13 @@ class ClientsManager(
     }
 
     init {
-        GlobalScope.launch {
-            delay(1000 * 10)
+        thread(isDaemon = true) {
+            Thread.sleep(1000 * 10)
             // wait 10 sek otherwise stuff might not be initialized at startup
             // kinda dirty, I know
             while (true) {
                 pokeClients()
-                delay(1000L * pokeInterval)
+                Thread.sleep(1000L * pokeInterval)
             }
         }
 
@@ -130,7 +128,7 @@ class ClientsManager(
         if (name.isEmpty())
             return LoginResp(EnumLoginStatus.LOGIN_STATUS_EMPTY)
 
-        val newName = HtmlUtils.htmlEscape(name.trim())
+        val newName = name.trim().escapeHtml()
 
         val (player, isNew) = playerController.createOrFindPlayer(newName)
         val successfulRegistration = registerPlayerWithClient(player.name, client)

@@ -1,9 +1,5 @@
 package simulator.control
 
-import kotlinx.coroutines.Delay
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import simulator.ServerStarter
 import simulator.getRandomElement
 import simulator.model.video.VideoInstructions
@@ -15,6 +11,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.logging.Level
 import java.util.logging.Logger
+import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
 
@@ -22,12 +19,11 @@ class VideoController(private val videoListUrl: String?) :
     EventControllerBase<VideoEvent>() {
 
     init {
-        GlobalScope.launch {
-            delay(1000*10)
+        thread(isDaemon = true) {
+            Thread.sleep(1000 * 10)
             // wait 10 sek otherwise stuff might not be initialized at startup
             // kinda dirty, I know
             refreshVideoList()
-            delay(1000*60*10) // 10min
         }
     }
 

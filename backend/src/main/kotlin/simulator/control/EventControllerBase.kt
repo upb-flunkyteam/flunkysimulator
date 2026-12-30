@@ -1,27 +1,27 @@
 package simulator.control
 
-import kotlinx.event.event
 import simulator.DeactiveableHandler
+import simulator.Event
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-open class EventControllerBase<Event> {
+open class EventControllerBase<E> {
     protected val handlerLock = ReentrantLock()
-    protected val onEvent = event<Event>()
+    protected val onEvent = Event<E>()
 
-    fun addEventHandler(handler: (Event) -> Unit) {
+    fun addEventHandler(handler: (E) -> Unit) {
         handlerLock.withLock { onEvent += handler }
     }
 
-    fun addEventHandler(handler:DeactiveableHandler<Event>){
+    fun addEventHandler(handler:DeactiveableHandler<E>){
         handlerLock.withLock { onEvent += handler::doAction }
     }
 
-    fun removeEventHandler(handler: (Event) -> Unit) {
+    fun removeEventHandler(handler: (E) -> Unit) {
         handlerLock.withLock { onEvent -= handler }
     }
 
-    fun triggerWithLock(e: Event){
+    fun triggerWithLock(e: E){
         handlerLock.withLock { onEvent(e) }
     }
 }

@@ -1,14 +1,12 @@
 package simulator.control
 
 import de.flunkyteam.endpoints.projects.simulator.*
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
 import simulator.model.game.*
 import simulator.model.video.VideoInstructions
 import simulator.model.video.VideoType
+import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 import kotlin.random.Random
-import kotlinx.coroutines.launch
 import simulator.model.Data
 import simulator.model.game.GameState
 import simulator.model.game.Player
@@ -146,10 +144,10 @@ class GameController(
             val nextThrowingPlayer = getNextThrowingPlayer(otherTeam)
             val nextThrowingPhase = otherTeam.toThrowingPhase()
 
-            // launch coroutine which disables the resting period, writes the result in the log and sets the next player
-            GlobalScope.launch {
+            // start thread which disables the resting period, writes the result in the log and sets the next player
+            thread(isDaemon = true) {
 
-                delay(restingTime.toLong())
+                Thread.sleep(restingTime.toLong())
 
                 if (hit)
                     messageController.sendLogMessage(
@@ -372,10 +370,11 @@ class GameController(
         }
     }
 
+    /** Limited to one minute, so that a bad value cannot freeze the game. */
     fun setRestingPeriod(milliseconds: Long) {
         gameStateLock.withLock {
             gameState = gameState.copy(
-                ruleConfig = gameState.ruleConfig.copy(restingPeriodMilliseconds = milliseconds.toInt())
+                ruleConfig = gameState.ruleConfig.copy(restingPeriodMilliseconds = milliseconds.coerceIn(0, 60_000).toInt())
             )
         }
     }
