@@ -17,6 +17,13 @@ fun <E> List<E>.getRandomElement(): E? = if (this.isEmpty())
 else
     this[Random.nextInt(this.size)]
 
+fun String.escapeHtml(): String = this
+    .replace("&", "&amp;")
+    .replace("<", "&lt;")
+    .replace(">", "&gt;")
+    .replace("\"", "&quot;")
+    .replace("'", "&#39;")
+
 fun String.removeFirstAndLast(): String = if (this.length <= 1)
     this
 else
