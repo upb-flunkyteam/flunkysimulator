@@ -43,7 +43,7 @@ var teamB = []
 var spectators = []
 
 
-jQuery(window).load(function () {
+jQuery(window).on('load', function () {
     playerService = new PlayerServiceClient(env['BACKEND_URL']);
     subscribeTeamStreams()
 

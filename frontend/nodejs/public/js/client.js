@@ -57,7 +57,7 @@ var actionButtonsEnabled = true;
 var currentGameState = new GameState().toObject();
 const title = document.title;
 
-jQuery(window).load(function () {
+jQuery(window).on('load', function () {
     flunkyService = new FlunkyServiceClient(env['BACKEND_URL']);
     subscribeStreams();
 

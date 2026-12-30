@@ -26,7 +26,7 @@ export const VideoManager = {};
 VideoManager.lowBandwidth = false;
 var preparedVideos = {};
 
-jQuery(window).load(function () {
+jQuery(window).on('load', function () {
     videoService = new VideoServiceClient(env['BACKEND_URL']);
     subscribeVideoStream()
 

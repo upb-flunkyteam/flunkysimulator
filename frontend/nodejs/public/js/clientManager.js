@@ -29,7 +29,7 @@ ClientManager.external.MessageManager = null;
 ClientManager.external.processNewState = null;
 ClientManager.external.triggerReconnect = null;
 
-jQuery(window).load(function () {
+jQuery(window).on('load', function () {
     clientService = new ClientServiceClient(env['BACKEND_URL']);
     clientAuthService = new ClientServiceAuthClient(env['BACKEND_URL']);
 
@@ -42,11 +42,11 @@ jQuery(window).load(function () {
     $('#player-name-button-modal').click(function () {
         $('#player-name-modal').trigger("submission");
     });
-    $('#player-name-modal').bind("submission", function (e) {
+    $('#player-name-modal').on("submission", function (e) {
         registerPlayer($('#player-name-modal').val());
     });
 
-    $('#player-name-modal').keyup(function (e) {
+    $('#player-name-modal').on('keyup', function (e) {
         if (e.keyCode === 13) {
             $(this).trigger("submission");
         }

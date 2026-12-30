@@ -19,15 +19,15 @@ export const MessageManager = {};
 MessageManager.external = {}
 MessageManager.external.playerManager = null
 
-jQuery(window).load(function () {
+jQuery(window).on('load', function () {
     messageService = new MessageServiceClient(env['BACKEND_URL']);
 
     // register chat gui interactions
-    $('#chatinput').bind("enterKey", function (e) {
+    $('#chatinput').on("enterKey", function (e) {
         MessageManager.sendMessage($('#chatinput').val(), false);
         $('#chatinput').val('');
     });
-    $('#chatinput').keyup(function (e) {
+    $('#chatinput').on('keyup', function (e) {
         if (e.keyCode === 13) {
             $(this).trigger("enterKey");
         }
